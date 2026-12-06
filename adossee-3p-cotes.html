@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;background:#f3f1ec;font-family:system-ui,-apple-s
   function lancer(){
     b.querySelector("span").textContent="Chargement… · Loading…";
     var s=document.createElement("script"); s.src="viewer.min.js";
-    s.onload=function(){ window.lancerMaquette({zone:z, modele:"adossee_3p_cotes.glb", azimut:35, hauteur:76, tourne:false&&!capture, capture:capture, longueur:8.2, profondeur:3.6, mur:true, etiquettes:[{texte:"L",couleur:"#2eb04a",position:[0,0.16,2.01]},{texte:"l (W)",couleur:"#f28e18",position:[4.31,0.16,0]},{texte:"H1",couleur:"#2878eb",position:[4.46,1.35,1.7]},{texte:"H2",couleur:"#cd28cd",position:[4.46,1.35,-1.7]}],
+    s.onload=function(){ window.lancerMaquette({zone:z, modele:"adossee_3p_cotes.glb", azimut:35, hauteur:76, tourne:false&&!capture, capture:capture, longueur:8, profondeur:4, mur:true, etiquettes:[{texte:"L",couleur:"#2eb04a",position:[0,0.16,2.21]},{texte:"l (W)",couleur:"#f28e18",position:[4.21,0.16,0]},{texte:"H1",couleur:"#2878eb",position:[4.36,1.25,1.9]},{texte:"H2",couleur:"#cd28cd",position:[4.36,1.25,-1.9]}],
       pret:function(){b.remove();}, erreur:function(){b.querySelector("span").textContent="3D indisponible · 3D unavailable";}}); };
     s.onerror=function(){b.querySelector("span").textContent="3D indisponible · 3D unavailable";};
     document.head.appendChild(s);
