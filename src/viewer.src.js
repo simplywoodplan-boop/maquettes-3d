@@ -15,10 +15,26 @@ window.lancerMaquette=function(o){
   r.shadowMap.enabled=true; r.shadowMap.type=PCFSoftShadowMap; r.toneMapping=NeutralToneMapping;
   const cv=r.domElement; cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
   const sc=new Scene(); sc.background=new Color('#f3f1ec');
-  const cam=new PerspectiveCamera(28,W()/H(),0.5,120), cible=new Vector3(0,1.15,0);
-  const dist=()=>{const a=W()/H(); return 15.6*Math.max(1,1.45/a);};
-  const az=(o.azimut||-35)*Math.PI/180, ph=(o.hauteur||78)*Math.PI/180; let d=dist();
-  cam.position.set(cible.x+d*Math.sin(ph)*Math.sin(az), cible.y+d*Math.cos(ph), cible.z+d*Math.sin(ph)*Math.cos(az));
+  const cam=new PerspectiveCamera(28,W()/H(),0.5,120), cible=new Vector3(0,1.3,0);
+  const az=(o.azimut||-35)*Math.PI/180, ph=(o.hauteur||78)*Math.PI/180;
+  const dir0=new Vector3(Math.sin(ph)*Math.sin(az),Math.cos(ph),Math.sin(ph)*Math.cos(az));
+  const coins=[]; for(const x of [-3.5,3.5]) for(const y of [-0.12,2.75]) for(const z of [-2.5,2.5]) coins.push(new Vector3(x,y,z));
+  if(o.tourne){ const base=coins.slice(); for(let a=30;a<360;a+=30){ const c=Math.cos(a*Math.PI/180), n=Math.sin(a*Math.PI/180); for(const p of base) coins.push(new Vector3(p.x*c-p.z*n,p.y,p.x*n+p.z*c)); } }
+  const tmp=new Vector3();
+  function cadre(dir,c){ // recule la camera juste assez pour que dalle + pergola remplissent le cadre, et centre l'ensemble
+    let d=20; cam.aspect=W()/H(); cam.updateProjectionMatrix();
+    for(let k=0;k<4;k++){
+      let lo=2, hi=80;
+      for(let i=0;i<22;i++){ d=(lo+hi)/2; cam.position.copy(c).addScaledVector(dir,d); cam.lookAt(c); cam.updateMatrixWorld();
+        let m=0; for(const p of coins){ tmp.copy(p).project(cam); m=Math.max(m,Math.abs(tmp.x),Math.abs(tmp.y)); if(tmp.z>1) m=9; }
+        if(m>0.93) lo=d; else hi=d; }
+      let y0=9,y1=-9,x0=9,x1=-9; for(const p of coins){ tmp.copy(p).project(cam); y0=Math.min(y0,tmp.y); y1=Math.max(y1,tmp.y); x0=Math.min(x0,tmp.x); x1=Math.max(x1,tmp.x); }
+      const h=d*Math.tan(14*Math.PI/180), up=new Vector3(0,1,0).applyQuaternion(cam.quaternion), dr=new Vector3(1,0,0).applyQuaternion(cam.quaternion);
+      c.addScaledVector(up,(y0+y1)/2*h).addScaledVector(dr,(x0+x1)/2*h*cam.aspect);
+    }
+    cam.position.copy(c).addScaledVector(dir,d); cam.lookAt(c); return d;
+  }
+  let d=cadre(dir0,cible);
   const dalle=new Mesh(new BoxGeometry(7,0.12,5), new MeshStandardMaterial({map:beton(),roughness:0.95,metalness:0}));
   dalle.position.y=-0.06; dalle.receiveShadow=true; sc.add(dalle);
   const sun=new DirectionalLight(new Color('#ffe6cc'),2.8), sa=-125*Math.PI/180, se=55*Math.PI/180;
@@ -27,15 +43,15 @@ window.lancerMaquette=function(o){
   const c=sun.shadow.camera; c.left=-5.2;c.right=5.2;c.top=4.2;c.bottom=-4.2;c.near=8;c.far=32; sun.shadow.bias=-0.0006; sun.shadow.normalBias=0.01; sun.shadow.radius=1.5;
   sc.add(sun); sc.add(new HemisphereLight(new Color('#dfe8ff'),new Color('#cdb89c'),2.0));
   const fill=new DirectionalLight('#eef2ff',0.5); fill.position.set(8,6,10); sc.add(fill);
-  const ctl=new OrbitControls(cam,cv); ctl.target.copy(cible); ctl.enablePan=false; ctl.enableZoom=false; ctl.enableDamping=true;
+  const ctl=new OrbitControls(cam,cv); ctl.target.copy(cible); ctl.enablePan=false; ctl.enableZoom=true; ctl.zoomSpeed=0.8; ctl.minDistance=d*0.35; ctl.maxDistance=d*1.15; ctl.enableDamping=true;
   ctl.minPolarAngle=5*Math.PI/180; ctl.maxPolarAngle=88*Math.PI/180; ctl.autoRotate=!!o.tourne; ctl.autoRotateSpeed=-2; ctl.update();
   cv.style.touchAction='pan-y';
-  let repos=null; ctl.addEventListener('start',()=>{ctl.autoRotate=false; clearTimeout(repos);});
+  let repos=null, touche=false; ctl.addEventListener('start',()=>{touche=true; ctl.autoRotate=false; clearTimeout(repos);});
   ctl.addEventListener('end',()=>{ if(o.tourne) repos=setTimeout(()=>ctl.autoRotate=true,3000); });
   const et=(o.etiquettes||[]).map(e=>{const b=document.createElement('div'); b.className='et'; b.textContent=e.texte; b.style.color=e.couleur; b.style.position='absolute'; b.style.transform='translate(-50%,-50%)'; zone.appendChild(b); return {b,p:new Vector3(...e.position)};});
   const v=new Vector3();
   function taille(){ r.setSize(W(),H()); cam.aspect=W()/H(); cam.updateProjectionMatrix();
-    const n=dist(), dir=cam.position.clone().sub(ctl.target).normalize(); cam.position.copy(ctl.target).addScaledVector(dir,n); }
+    if(!touche){ const n=cadre(dir0,ctl.target.set(0,1.3,0)); ctl.minDistance=n*0.35; ctl.maxDistance=n*1.15; ctl.update(); } }
   window.addEventListener('resize',taille);
   new GLTFLoader().load(o.modele, g=>{
     g.scene.traverse(x=>{ if(x.isMesh){ const eclaire=!x.material.isMeshBasicMaterial; x.castShadow=eclaire; x.receiveShadow=eclaire;
