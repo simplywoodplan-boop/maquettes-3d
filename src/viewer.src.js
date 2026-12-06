@@ -46,7 +46,7 @@ window.lancerMaquette=function(o){
   sc.add(sun); sc.add(new HemisphereLight(new Color('#dfe8ff'),new Color('#cdb89c'),2.0));
   const fill=new DirectionalLight('#eef2ff',0.5); fill.position.set(8,6,10); sc.add(fill);
   const ctl=new OrbitControls(cam,cv); ctl.target.copy(cible); ctl.enablePan=false; ctl.enableZoom=true; ctl.zoomSpeed=0.8; ctl.minDistance=d*0.35; ctl.maxDistance=d*1.15; ctl.enableDamping=true;
-  ctl.minPolarAngle=5*Math.PI/180; ctl.maxPolarAngle=88*Math.PI/180; ctl.autoRotate=!!o.tourne; ctl.autoRotateSpeed=MUR?-1.5:-2;
+  ctl.minPolarAngle=5*Math.PI/180; ctl.maxPolarAngle=150*Math.PI/180;   // on peut passer sous la dalle pour voir la structure par en dessous ctl.autoRotate=!!o.tourne; ctl.autoRotateSpeed=MUR?-1.5:-2;
   if(MUR){ ctl.minAzimuthAngle=-78*Math.PI/180; ctl.maxAzimuthAngle=78*Math.PI/180; }
   ctl.update();
   cv.style.touchAction='pan-y';
@@ -72,7 +72,8 @@ window.lancerMaquette=function(o){
     r.render(sc,cam); r.shadowMap.autoUpdate=false;      // scene fixe : l'ombre n'est calculee qu'une fois
     (function boucle(){ requestAnimationFrame(boucle);
       if(MUR&&ctl.autoRotate){ const t=ctl.getAzimuthalAngle(); if(t>LIM) ctl.autoRotateSpeed=1.5; else if(t<-LIM) ctl.autoRotateSpeed=-1.5; }
-      ctl.update(); r.render(sc,cam);
+      ctl.update(); dalle.visible=cam.position.y>-0.12;   // vue d'en dessous : la dalle s'efface
+      r.render(sc,cam);
       for(const e of et){ v.copy(e.p).project(cam); e.b.style.left=((v.x+1)/2*W())+'px'; e.b.style.top=((1-v.y)/2*H())+'px'; } })();
     requestAnimationFrame(()=>{ o.pret&&o.pret(); document.title+=' '; window.__pret=true; });
   }, undefined, ()=>o.erreur&&o.erreur());
