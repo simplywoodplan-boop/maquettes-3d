@@ -1,0 +1,20 @@
+[
+ {
+  "nom": "L",
+  "texte": "L",
+  "couleur": "#2eb04a",
+  "position": "-0.000m 0.160m 2.210m"
+ },
+ {
+  "nom": "l",
+  "texte": "l (W)",
+  "couleur": "#f28e18",
+  "position": "3.210m 0.160m 0.000m"
+ },
+ {
+  "nom": "H1",
+  "texte": "H1",
+  "couleur": "#2878eb",
+  "position": "3.360m 1.350m 1.900m"
+ }
+]
