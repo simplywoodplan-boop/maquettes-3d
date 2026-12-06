@@ -48,6 +48,14 @@ window.lancerMaquette=function(o){
   cv.style.touchAction='pan-y';
   let repos=null, touche=false; ctl.addEventListener('start',()=>{touche=true; ctl.autoRotate=false; clearTimeout(repos);});
   ctl.addEventListener('end',()=>{ if(o.tourne) repos=setTimeout(()=>ctl.autoRotate=true,3000); });
+  // molette seule = defilement de la page ; pincement ou Ctrl+molette = zoom
+  zone.addEventListener('wheel',e=>{ if(!e.ctrlKey) e.stopPropagation(); },{capture:true});
+  if(!o.capture){ const bx=document.createElement('div'); bx.style.cssText='position:absolute;right:10px;bottom:10px;display:flex;gap:6px;z-index:1';
+    for(const [t,f,n] of [['+',0.8,'Zoomer'],['−',1.25,'Dézoomer']]){ const b=document.createElement('button'); b.textContent=t; b.setAttribute('aria-label',n);
+      b.style.cssText='width:34px;height:34px;border:0;border-radius:17px;background:rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.16);font:600 20px/1 system-ui,sans-serif;color:#2b2a27;cursor:pointer;padding:0';
+      b.addEventListener('click',()=>{ touche=true; ctl.autoRotate=false; const v2=cam.position.clone().sub(ctl.target); const L=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,v2.length()*f)); cam.position.copy(ctl.target).addScaledVector(v2.normalize(),L); ctl.update(); });
+      bx.appendChild(b); }
+    zone.appendChild(bx); }
   const et=(o.etiquettes||[]).map(e=>{const b=document.createElement('div'); b.className='et'; b.textContent=e.texte; b.style.color=e.couleur; b.style.position='absolute'; b.style.transform='translate(-50%,-50%)'; zone.appendChild(b); return {b,p:new Vector3(...e.position)};});
   const v=new Vector3();
   function taille(){ r.setSize(W(),H()); cam.aspect=W()/H(); cam.updateProjectionMatrix();
