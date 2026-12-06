@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pergola Moderne adossée</title>
+<style>
+html,body{margin:0;height:100%;background:#f3f1ec;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2a27;overflow:hidden}
+#zone{position:relative;width:100%;height:100%;overflow:hidden}
+#attente{position:absolute;inset:0;border:0;padding:0;margin:0;background:#f3f1ec url(poster_adossee.jpg) center/contain no-repeat;cursor:pointer;width:100%;height:100%;z-index:2}
+#attente span{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(255,255,255,.95);border-radius:999px;padding:8px 16px;font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2a27;box-shadow:0 2px 6px rgba(0,0,0,.16);white-space:nowrap}
+.et{font:700 12px system-ui,-apple-system,"Segoe UI",sans-serif;background:rgba(255,255,255,.96);border-radius:7px;padding:2px 7px;box-shadow:0 2px 5px rgba(0,0,0,.18);pointer-events:none;white-space:nowrap;z-index:1}
+</style></head><body><div id="zone">
+<button id="attente" aria-label="Voir la maquette en 3D"><span>Toucher pour voir en 3D · Tap for 3D</span></button>
+</div>
+<script>
+(function(){
+  var b=document.getElementById("attente"), z=document.getElementById("zone"), capture=/capture=1/.test(location.search);
+  function lancer(){
+    b.querySelector("span").textContent="Chargement… · Loading…";
+    var s=document.createElement("script"); s.src="viewer.min.js";
+    s.onload=function(){ window.lancerMaquette({zone:z, modele:"adossee.glb", azimut:-35, hauteur:78, tourne:true&&!capture, capture:capture, mur:true, etiquettes:[],
+      pret:function(){b.remove();}, erreur:function(){b.querySelector("span").textContent="3D indisponible · 3D unavailable";}}); };
+    s.onerror=function(){b.querySelector("span").textContent="3D indisponible · 3D unavailable";};
+    document.head.appendChild(s);
+  }
+  if(capture){ b.style.display="none"; lancer(); } else b.addEventListener("click",lancer,{once:true});
+})();
+</script></body></html>
