@@ -20,7 +20,8 @@ window.lancerMaquette=function(o){
   const dir0=new Vector3(Math.sin(ph)*Math.sin(az),Math.cos(ph),Math.sin(ph)*Math.cos(az));
   const MUR=!!o.mur, LIM=65*Math.PI/180;   // mur : pergola adossee, la camera reste devant le mur
   const LG=o.longueur||6, PR=o.profondeur||4, DXm=(LG+1)/2, Z1=PR/2+0.5, Z0=MUR?-(PR/2+0.2):-Z1;   // dimensions du modele (m) ; dalle = modele + 0,5 m autour
-  const coins=[]; for(const x of [-DXm,DXm]) for(const y of [-0.12,MUR?3.3:2.75]) for(const z of [Z0,Z1]) coins.push(new Vector3(x,y,z));
+  const MT=o.haut?o.haut+0.6:3.3;   // dessus du mur (m) ; haut = point le plus haut du modele (toit en pente)
+  const coins=[]; for(const x of [-DXm,DXm]) for(const y of [-0.12,MUR?MT:(o.haut?o.haut+0.05:2.75)]) for(const z of [Z0,Z1]) coins.push(new Vector3(x,y,z));
   if(o.tourne){ const base=coins.slice(); const a0=MUR?-65-(o.azimut||-35):30, a1=MUR?65-(o.azimut||-35):359; for(let a=a0;a<=a1;a+=MUR?13:30){ if(!a) continue; const c=Math.cos(a*Math.PI/180), n=Math.sin(a*Math.PI/180); for(const p of base) coins.push(new Vector3(p.x*c-p.z*n,p.y,p.x*n+p.z*c)); } }
   const tmp=new Vector3();
   function cadre(dir,c){ // recule la camera juste assez pour que dalle + pergola remplissent le cadre, et centre l'ensemble
@@ -39,7 +40,7 @@ window.lancerMaquette=function(o){
   let d=cadre(dir0,cible);
   const dalle=new Mesh(new BoxGeometry(2*DXm,0.12,Z1-Z0), new MeshStandardMaterial({map:beton(),roughness:0.95,metalness:0}));
   dalle.position.set(0,-0.06,(Z0+Z1)/2); dalle.receiveShadow=true; sc.add(dalle);
-  if(MUR){ const mur=new Mesh(new BoxGeometry(2*DXm,3.42,0.2), new MeshStandardMaterial({color:new Color('#f2eee6'),roughness:0.95,metalness:0})); mur.position.set(0,1.59,-PR/2-0.1); mur.receiveShadow=true; mur.castShadow=true; sc.add(mur); }
+  if(MUR){ const mur=new Mesh(new BoxGeometry(2*DXm,MT+0.12,0.2), new MeshStandardMaterial({color:new Color('#f2eee6'),roughness:0.95,metalness:0})); mur.position.set(0,(MT-0.12)/2,-PR/2-0.1); mur.receiveShadow=true; mur.castShadow=true; sc.add(mur); }
   const sun=new DirectionalLight(new Color('#ffe6cc'),2.8), sa=(MUR?-55:-125)*Math.PI/180, se=55*Math.PI/180;
   sun.position.set(20*Math.cos(se)*Math.sin(sa),20*Math.sin(se),20*Math.cos(se)*Math.cos(sa)); sun.castShadow=true;
   const m=(Math.min(W(),H())<500)?2048:4096; sun.shadow.mapSize.set(m,m);
